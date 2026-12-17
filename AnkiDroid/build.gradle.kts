@@ -35,6 +35,10 @@ repositories {
     google()
     mavenCentral()
     maven { url = uri("https://jitpack.io") }
+    maven {
+        url = uri("https://repo.boox.com/repository/maven-public/")
+        content { includeGroup("com.onyx.android.sdk") }
+    }
 }
 
 keeper {
@@ -739,6 +743,14 @@ configurations.matching { it.name.endsWith("CompileClasspath") || it.name.endsWi
 dependencies {
     api(project(":api"))
     implementation(libs.androidx.work.runtime)
+
+    // Onyx BOOX low-latency stylus input. transitive = false: onyxsdk-base declares unresolvable
+    // transitive deps, so its real requirements (RxJava 2, hidden API bypass) are listed explicitly.
+    implementation(libs.onyxsdk.pen) { isTransitive = false }
+    implementation(libs.onyxsdk.base) { isTransitive = false }
+    implementation(libs.onyxsdk.device) { isTransitive = false }
+    implementation(libs.lsposed.hiddenapibypass)
+    implementation(libs.rxjava2)
     lintChecks(project(":lint-rules"))
     coreLibraryDesugaring(libs.desugar.jdk.libs.nio)
 

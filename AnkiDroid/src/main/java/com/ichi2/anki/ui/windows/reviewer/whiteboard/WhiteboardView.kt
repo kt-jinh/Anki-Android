@@ -8,6 +8,7 @@ import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.Path
+import android.graphics.Rect
 import android.graphics.PorterDuff
 import android.graphics.PorterDuffXfermode
 import android.util.AttributeSet
@@ -48,10 +49,21 @@ class WhiteboardView : View {
                     eraserPreviewPaint.strokeWidth = value.width
                 }
             }
+            refreshBooxInk()
             invalidate()
         }
 
     var isStylusOnlyMode: Boolean = false
+
+    /**
+     * Regions of this view, in its own coordinates, where the pen must behave as a normal touch
+     * instead of drawing (e.g. the toolbar). Only used on BOOX devices. Call [refreshBooxInk]
+     * when the result changes.
+     */
+    var booxExcludeRects: () -> List<Rect> = { emptyList() }
+
+    /** Non-null only on BOOX e-ink devices, while attached to a window */
+    private var booxInk: BooxInkController? = null
 
     /**
      * Whether the stylus button is currently overriding the active [WhiteboardTool.Brush]
@@ -93,6 +105,50 @@ class WhiteboardView : View {
         multiTouchDetector.setOnScrollByListener(listener)
     }
 
+    override fun onAttachedToWindow() {
+        super.onAttachedToWindow()
+        if (BooxInkController.isSupported()) {
+            BooxInkController.ensureHiddenApiBypass()
+            booxInk =
+                BooxInkController(
+                    view = this,
+                    excludeRects = { booxExcludeRects() },
+                    // The SDK has already drawn the stroke on screen: add it to the history so it
+                    // is persisted, undoable and redrawn by this view on the next refresh
+                    onStroke = { path -> onNewPath?.invoke(path) },
+                )
+            refreshBooxInk()
+        }
+    }
+
+    override fun onDetachedFromWindow() {
+        booxInk?.release()
+        booxInk = null
+        super.onDetachedFromWindow()
+    }
+
+    override fun onVisibilityChanged(
+        changedView: View,
+        visibility: Int,
+    ) {
+        super.onVisibilityChanged(changedView, visibility)
+        refreshBooxInk()
+    }
+
+    /** Also fires when popups, menus and dialogs open/close, which must receive the pen */
+    override fun onWindowFocusChanged(hasWindowFocus: Boolean) {
+        super.onWindowFocusChanged(hasWindowFocus)
+        refreshBooxInk()
+    }
+
+    /**
+     * Syncs the BOOX low-latency pen input with the current tool, size and visibility.
+     * No-op on other devices.
+     */
+    fun refreshBooxInk() {
+        booxInk?.refresh(activeTool)
+    }
+
     /**
      * Recreates the drawing buffer when the view size changes.
      */
@@ -112,6 +168,7 @@ class WhiteboardView : View {
         bufferBitmap = createBitmap(w, h)
         bufferCanvas = Canvas(bufferBitmap)
         redrawHistory()
+        refreshBooxInk()
     }
 
     /**

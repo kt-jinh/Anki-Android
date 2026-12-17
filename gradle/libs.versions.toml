@@ -135,6 +135,12 @@ slf4j = "2.0.19"
 # https://github.com/google/TestParameterInjector/blob/main/CHANGELOG.md
 testParameterInjector = "1.24"
 timber = "5.0.1"
+# Onyx BOOX e-ink pen SDK (proprietary; hosted on repo.boox.com). Pen SDK needs minSdk 26 -> see manifest overrideLibrary + runtime guard
+onyxsdkPen = "1.4.12"
+onyxsdkBase = "1.7.7"
+onyxsdkDevice = "1.2.31"
+hiddenapibypass = "4.3"
+rxjava2 = "2.2.21"
 # https://github.com/Triple-T/gradle-play-publisher/releases
 # In the past, releases have been published before the changelog
 triplet = "4.1.1"
@@ -214,6 +220,11 @@ search-preference = { module = "com.github.ByteHamster:SearchPreference", versio
 seismic = { module = "com.squareup:seismic", version.ref = "seismic" }
 slf4j-api = { module = "org.slf4j:slf4j-api", version.ref = "slf4j" }
 jakewharton-timber = { module = "com.jakewharton.timber:timber", version.ref = "timber" }
+onyxsdk-pen = { module = "com.onyx.android.sdk:onyxsdk-pen", version.ref = "onyxsdkPen" }
+onyxsdk-base = { module = "com.onyx.android.sdk:onyxsdk-base", version.ref = "onyxsdkBase" }
+onyxsdk-device = { module = "com.onyx.android.sdk:onyxsdk-device", version.ref = "onyxsdkDevice" }
+lsposed-hiddenapibypass = { module = "org.lsposed.hiddenapibypass:hiddenapibypass", version.ref = "hiddenapibypass" }
+rxjava2 = { module = "io.reactivex.rxjava2:rxjava", version.ref = "rxjava2" }
 androidx-work-runtime = { group = "androidx.work", name = "work-runtime-ktx", version.ref = "androidxWork" }
 
 

@@ -4,6 +4,7 @@ package com.ichi2.anki.ui.windows.reviewer.whiteboard
 
 import android.annotation.SuppressLint
 import android.content.res.ColorStateList
+import android.graphics.Rect
 import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.LayerDrawable
 import android.os.Bundle
@@ -89,6 +90,8 @@ class WhiteboardFragment :
         observeViewModel(binding.whiteboardView)
         setupDoubleBackPress()
 
+        setupBooxLowLatencyInk()
+
         binding.whiteboardView.isStylusButtonOverriding = viewModel.isStylusOverriding
         binding.whiteboardView.onNewPath = viewModel::addPath
         binding.whiteboardView.onEraseGestureStart = viewModel::startPathEraseGesture
@@ -103,6 +106,28 @@ class WhiteboardFragment :
                 viewModel.activeTool.value is WhiteboardTool.Eraser,
             )
         }
+    }
+
+    /**
+     * On BOOX e-ink devices the pen is read directly by the Onyx SDK, so the toolbar has to be
+     * excluded from the drawable area or it could not be tapped with the stylus.
+     * Harmless on other devices: [WhiteboardView.refreshBooxInk] does nothing there.
+     */
+    private fun setupBooxLowLatencyInk() {
+        val whiteboardView = binding.whiteboardView
+        val toolbar = binding.whiteboardToolbar
+        whiteboardView.booxExcludeRects = {
+            if (toolbar.isShown) {
+                val toolbarPos = IntArray(2).also { toolbar.getLocationInWindow(it) }
+                val viewPos = IntArray(2).also { whiteboardView.getLocationInWindow(it) }
+                val left = toolbarPos[0] - viewPos[0]
+                val top = toolbarPos[1] - viewPos[1]
+                listOf(Rect(left, top, left + toolbar.width, top + toolbar.height))
+            } else {
+                emptyList()
+            }
+        }
+        toolbar.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> whiteboardView.refreshBooxInk() }
     }
 
     private fun setupDoubleBackPress() {

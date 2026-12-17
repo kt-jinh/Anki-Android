@@ -29,6 +29,9 @@ dependencyResolutionManagement {
         google()
         mavenCentral()
         maven(url = "https://jitpack.io")
+        maven(url = "https://repo.boox.com/repository/maven-public/") {
+            content { includeGroup("com.onyx.android.sdk") }
+        }
     }
 }
 

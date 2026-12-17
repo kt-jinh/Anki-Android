@@ -12,6 +12,13 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:installLocation="auto">
 
+    <!--
+      The Onyx pen SDK declares minSdk 26 but AnkiDroid supports API 24+. The SDK is only ever
+      touched on BOOX devices running API 26+ (see BooxInkController.isSupported), so it is safe
+      to override. If the manifest merger names a different package, add it here.
+    -->
+    <uses-sdk tools:overrideLibrary="com.onyx.android.sdk, com.onyx.android.sdk.pen, com.onyx.android.sdk.device, com.onyx.android.sdk.base" />
+
 
     <uses-feature android:name="android.hardware.audio.output" android:required="false" />
     <uses-feature android:name="android.software.app_widgets" android:required="false" />
